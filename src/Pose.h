@@ -177,6 +177,12 @@ public:
      */
     Rotation operator*(const Rotation& rhs) const;
 
+    /**
+     * @brief Apply the rotation to a vector.
+     *
+     * @param v Input vector.
+     * @return Rotated vector.
+     */
     Vector3f operator*(const Vector3f& v) const;
 
     /* ------------------------------------------------------------------ */
