@@ -49,7 +49,7 @@ void setup()
     Vector3f test;
     test << 1, 1, 1;
 
-    printVec(r.asDCM() * test, 8);
+    printVec(r * test, 8);
     Serial.println();
 }
 

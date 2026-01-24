@@ -177,6 +177,8 @@ public:
      */
     Rotation operator*(const Rotation& rhs) const;
 
+    Vector3f operator*(const Vector3f& v) const;
+
     /* ------------------------------------------------------------------ */
     /** @name Vector application */
     /* ------------------------------------------------------------------ */

@@ -297,6 +297,11 @@ Rotation Rotation::operator*(const Rotation& rhs) const
     return r;
 }
 
+Vector3f Rotation::operator*(const Vector3f& v) const
+{
+    return q_ * v;
+}
+
 Vector3f Rotation::apply(const Vector3f& v) const
 {
     return q_ * v;
