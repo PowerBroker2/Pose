@@ -8,8 +8,10 @@
 using Eigen::Vector3i;
 using Eigen::Vector3f;
 using Eigen::Matrix3f;
+using Eigen::Matrix4f;
 using Eigen::Quaternionf;
 using Eigen::AngleAxisf;
+using Eigen::Isometry3f;
 
 /**
  * @brief Units for angle values.
@@ -90,10 +92,6 @@ Vector3f sequenceAxisToVec(int axis);
 class Rotation
 {
 public:
-    /* ------------------------------------------------------------------ */
-    /** @name Construction */
-    /* ------------------------------------------------------------------ */
-
     /**
      * @brief Create an identity rotation.
      *
@@ -135,10 +133,6 @@ public:
                               AngleSequence seq   = AngleSequence::ZYX,
                               AngleUnit     units = AngleUnit::Radians);
 
-    /* ------------------------------------------------------------------ */
-    /** @name Accessors */
-    /* ------------------------------------------------------------------ */
-
     /**
      * @brief Get the rotation as a quaternion.
      *
@@ -163,10 +157,6 @@ public:
     Vector3f asEuler(AngleSequence seq,
                      AngleUnit     units = AngleUnit::Radians) const;
 
-    /* ------------------------------------------------------------------ */
-    /** @name Composition */
-    /* ------------------------------------------------------------------ */
-
     /**
      * @brief Compose two rotations.
      *
@@ -185,10 +175,6 @@ public:
      */
     Vector3f operator*(const Vector3f& v) const;
 
-    /* ------------------------------------------------------------------ */
-    /** @name Vector application */
-    /* ------------------------------------------------------------------ */
-
     /**
      * @brief Apply the rotation to a vector.
      *
@@ -196,10 +182,6 @@ public:
      * @return Rotated vector.
      */
     Vector3f apply(const Vector3f& v) const;
-
-    /* ------------------------------------------------------------------ */
-    /** @name Utilities */
-    /* ------------------------------------------------------------------ */
 
     /**
      * @brief Get the inverse rotation.
@@ -222,4 +204,142 @@ private:
      * Stored in Eigen order: (x, y, z, w).
      */
     Quaternionf q_;
+};
+
+/**
+ * @brief Three-dimensional rigid body pose.
+ *
+ * Represents a 3D rigid transformation consisting of a rotation and
+ * a translation. Internally stored as an Eigen::Isometry3f.
+ */
+class Pose
+{
+public:
+    /**
+     * @brief Create an identity pose.
+     *
+     * Identity pose corresponds to no rotation and zero translation.
+     *
+     * @return Identity pose.
+     */
+    static Pose identity();
+
+    /**
+     * @brief Construct a pose from a rotation and translation.
+     *
+     * @param rotation Rotation component.
+     * @param translation Translation vector.
+     * @return Constructed pose.
+     */
+    static Pose fromRotationTranslation(const Rotation& rotation,
+                                        const Vector3f& translation);
+
+    /**
+     * @brief Get the rotation component.
+     *
+     * @return Rotation component.
+     */
+    Rotation rotation() const;
+
+    /**
+     * @brief Get the translation component.
+     *
+     * @return Translation vector.
+     */
+    Vector3f translation() const;
+
+    /**
+     * @brief Set the rotation component.
+     *
+     * @param rotation New rotation.
+     */
+    void setRotation(const Rotation& rotation);
+
+    /**
+     * @brief Set the translation component.
+     *
+     * @param translation New translation.
+     */
+    void setTranslation(const Vector3f& translation);
+
+    /**
+     * @brief Get the pose as an Eigen isometry.
+     *
+     * @return Isometry representation.
+     */
+    Isometry3f asIsometry() const;
+
+    /**
+     * @brief Get the pose as a homogeneous transformation matrix.
+     *
+     * @return 4x4 transformation matrix.
+     */
+    Matrix4f asMatrix() const;
+
+    /**
+     * @brief Compose two poses.
+     *
+     * The right-hand-side pose is applied first.
+     *
+     * @param rhs Right-hand-side pose.
+     * @return Composed pose.
+     */
+    Pose operator*(const Pose& rhs) const;
+
+    /**
+     * @brief Apply the pose to a point.
+     *
+     * @param p Input point.
+     * @return Transformed point.
+     */
+    Vector3f operator*(const Vector3f& p) const;
+
+    /**
+     * @brief Apply the pose to a point.
+     *
+     * @param p Input point.
+     * @return Transformed point.
+     */
+    Vector3f apply(const Vector3f& p) const;
+
+    /**
+     * @brief Get the inverse pose.
+     *
+     * @return Inverse pose.
+     */
+    Pose inverse() const;
+
+    /**
+     * @brief Apply a local-frame rotation to the pose.
+     *
+     * @param rotation Rotation to apply.
+     */
+    void rotate(const Rotation& rotation);
+
+    /**
+     * @brief Apply a world-frame rotation to the pose.
+     *
+     * @param rotation Rotation to apply.
+     */
+    void prerotate(const Rotation& rotation);
+
+    /**
+     * @brief Apply a local-frame translation to the pose.
+     *
+     * @param translation Translation to apply.
+     */
+    void translate(const Vector3f& translation);
+
+    /**
+     * @brief Apply a world-frame translation to the pose.
+     *
+     * @param translation Translation to apply.
+     */
+    void pretranslate(const Vector3f& translation);
+
+private:
+    /**
+     * @brief Canonical rigid-body transform representation.
+     */
+    Isometry3f T_;
 };

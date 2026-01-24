@@ -3,8 +3,10 @@
 
 using Eigen::Vector3f;
 using Eigen::Matrix3f;
+using Eigen::Matrix4f;
 using Eigen::Quaternionf;
 using Eigen::AngleAxisf;
+using Eigen::Isometry3f;
 
 bool isIntrinsic(AngleSequence seq)
 {
@@ -317,4 +319,95 @@ Rotation Rotation::inverse() const
 void Rotation::normalize()
 {
     q_.normalize();
+}
+
+Pose Pose::identity()
+{
+    Pose p;
+    p.T_ = Isometry3f::Identity();
+    return p;
+}
+
+Pose Pose::fromRotationTranslation(const Rotation& rotation,
+                                   const Vector3f& translation)
+{
+    Pose p;
+    p.T_ = Isometry3f::Identity();
+    p.T_.linear()      = rotation.asDCM();
+    p.T_.translation() = translation;
+    return p;
+}
+
+Rotation Pose::rotation() const
+{
+    return Rotation::fromDCM(T_.linear());
+}
+
+Vector3f Pose::translation() const
+{
+    return T_.translation();
+}
+
+void Pose::setRotation(const Rotation& rotation)
+{
+    T_.linear() = rotation.asDCM();
+}
+
+void Pose::setTranslation(const Vector3f& translation)
+{
+    T_.translation() = translation;
+}
+
+Isometry3f Pose::asIsometry() const
+{
+    return T_;
+}
+
+Matrix4f Pose::asMatrix() const
+{
+    return T_.matrix();
+}
+
+Pose Pose::operator*(const Pose& rhs) const
+{
+    Pose result;
+    result.T_ = T_ * rhs.T_;
+    return result;
+}
+
+Vector3f Pose::operator*(const Vector3f& p) const
+{
+    return T_ * p;
+}
+
+Vector3f Pose::apply(const Vector3f& p) const
+{
+    return T_ * p;
+}
+
+Pose Pose::inverse() const
+{
+    Pose inv;
+    inv.T_ = T_.inverse();
+    return inv;
+}
+
+void Pose::rotate(const Rotation& rotation)
+{
+    T_.rotate(rotation.asDCM());
+}
+
+void Pose::prerotate(const Rotation& rotation)
+{
+    T_ = Isometry3f(rotation.asDCM()) * T_;
+}
+
+void Pose::translate(const Vector3f& translation)
+{
+    T_.translate(translation);
+}
+
+void Pose::pretranslate(const Vector3f& translation)
+{
+    T_.pretranslate(translation);
 }
