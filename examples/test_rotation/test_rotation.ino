@@ -51,6 +51,12 @@ void setup()
 
     printVec(r * test, 8);
     Serial.println();
+
+    Vector3d testDouble;
+    testDouble << 1, 1, 1;
+
+    printVec(r * testDouble, 8);
+    Serial.println();
 }
 
 

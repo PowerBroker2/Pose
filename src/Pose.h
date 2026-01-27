@@ -7,11 +7,14 @@
 
 using Eigen::Vector3i;
 using Eigen::Vector3f;
+using Eigen::Vector3d;
 using Eigen::Matrix3f;
 using Eigen::Matrix4f;
 using Eigen::Quaternionf;
+using Eigen::Quaterniond;
 using Eigen::AngleAxisf;
 using Eigen::Isometry3f;
+using Eigen::Isometry3d;
 
 /**
  * @brief Units for angle values.
@@ -168,12 +171,20 @@ public:
     Rotation operator*(const Rotation& rhs) const;
 
     /**
-     * @brief Apply the rotation to a vector.
+     * @brief Apply the rotation to a vector (float).
      *
      * @param v Input vector.
      * @return Rotated vector.
      */
     Vector3f operator*(const Vector3f& v) const;
+
+    /**
+     * @brief Apply the rotation to a vector (double).
+     *
+     * @param v Input vector.
+     * @return Rotated vector.
+     */
+    Vector3d operator*(const Vector3d& v) const;
 
     /**
      * @brief Apply the rotation to a vector.
@@ -293,6 +304,14 @@ public:
      * @return Transformed point.
      */
     Vector3f operator*(const Vector3f& p) const;
+
+    /**
+     * @brief Apply the pose to a point.
+     *
+     * @param p Input point.
+     * @return Transformed point.
+     */
+    Vector3d operator*(const Vector3d& p) const;
 
     /**
      * @brief Apply the pose to a point.

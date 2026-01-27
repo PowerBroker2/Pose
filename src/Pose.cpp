@@ -1,13 +1,6 @@
 #include "ArduHelpers.h"
 #include "Pose.h"
 
-using Eigen::Vector3f;
-using Eigen::Matrix3f;
-using Eigen::Matrix4f;
-using Eigen::Quaternionf;
-using Eigen::AngleAxisf;
-using Eigen::Isometry3f;
-
 bool isIntrinsic(AngleSequence seq)
 {
     switch (seq)
@@ -304,6 +297,12 @@ Vector3f Rotation::operator*(const Vector3f& v) const
     return q_ * v;
 }
 
+Vector3d Rotation::operator*(const Vector3d& v) const
+{
+    Quaterniond q = q_.cast<double>();
+    return q * v;
+}
+
 Vector3f Rotation::apply(const Vector3f& v) const
 {
     return q_ * v;
@@ -378,6 +377,12 @@ Pose Pose::operator*(const Pose& rhs) const
 Vector3f Pose::operator*(const Vector3f& p) const
 {
     return T_ * p;
+}
+
+Vector3d Pose::operator*(const Vector3d& p) const
+{
+    Isometry3d T = T_.cast<double>();
+    return T * p;
 }
 
 Vector3f Pose::apply(const Vector3f& p) const
